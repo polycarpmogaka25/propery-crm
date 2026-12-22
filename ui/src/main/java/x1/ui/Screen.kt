@@ -9,6 +9,8 @@ import kotlinx.coroutines.*
 import x1.core.*
 
 interface Host {
+    val canConfigure:Boolean
+    fun configure()
     fun dashboard()
     fun tenantAccount()
     val api:Api
@@ -37,11 +39,14 @@ abstract class Screen : Fragment() {
     fun title(name:String) {
         content.removeAllViews()
         if(parentFragmentManager.backStackEntryCount>0)
-            content.label("‹   Back",18,teal,true).apply {
+            content.label("Back",16,teal,true).apply {
+                setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_back,0,0,0)
+                compoundDrawablePadding=context.dp(8)
+                gravity=Gravity.CENTER_VERTICAL
                 minimumHeight=context.dp(48)
                 setOnClickListener { parentFragmentManager.popBackStack() }
             }
-        content.label(if(api.demo) "X1    /    DEMO   •   No real payments" else "X1    /    ${host.roleLabel}",13,teal,true)
+        content.label(if(api.demo) "X1    /    DEMO   •   No real payments" else if(api.signedIn) "X1    /    ${host.roleLabel}" else "PROJECT X1",13,teal,true)
         content.label(name,30,ink,true)
     }
     fun message(text:String) = Toast.makeText(requireContext(),text,Toast.LENGTH_LONG).show()

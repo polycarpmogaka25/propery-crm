@@ -15,8 +15,8 @@ fun LinearLayout.banner(kicker:String,headline:String,sub:String):LinearLayout {
         gravity=Gravity.CENTER_VERTICAL
         letterSpacing=0.09f
         compoundDrawablePadding=context.dp(8)
-        setCompoundDrawablesRelativeWithIntrinsicBounds(context.getDrawable(R.drawable.ic_bolt)?.mutate()?.apply {
-            setTint(0xffcdfc8b.toInt())
+        setCompoundDrawablesRelative(context.getDrawable(R.drawable.ic_residence)?.mutate()?.apply {
+            setBounds(0,0,context.dp(42),context.dp(42))
         },null,null,null)
         setPadding(0,0,0,context.dp(18))
     }

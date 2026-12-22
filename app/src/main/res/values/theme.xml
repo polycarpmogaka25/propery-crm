@@ -1,4 +1,5 @@
 <resources>
+ <color name="launcher_violet">#6A3DE8</color>
  <style name="X1" parent="Theme.Material3.Light.NoActionBar">
   <item name="android:fontFamily">sans-serif</item>
   <item name="fontFamily">sans-serif</item>

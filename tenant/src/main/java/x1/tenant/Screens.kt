@@ -5,10 +5,7 @@ import android.os.Bundle
 import android.text.InputType.TYPE_CLASS_TEXT
 import android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
 import android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
-import androidx.credentials.CredentialManager
-import androidx.credentials.GetCredentialRequest
-import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
-import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import x1.ui.link
 import x1.core.Role
 import x1.core.obj
 import x1.core.s
@@ -31,6 +28,7 @@ class Login : Screen() {
         if(api.demo && arguments==null) {
             content.removeAllViews()
             content.banner("PROJECT X1    /    DEMO","One address.\nFive perspectives.","Choose a role to explore the same properties and requests.")
+            if(host.canConfigure) content.link("Connect a server for Google or email",x1.ui.R.drawable.ic_verified) { host.configure() }
             content.label("Choose your workspace",19,ink,true)
             val icons=listOf(x1.ui.R.drawable.ic_home,x1.ui.R.drawable.ic_badge,x1.ui.R.drawable.ic_build,x1.ui.R.drawable.ic_verified,x1.ui.R.drawable.ic_apartment)
             val descriptions=listOf("Viewings, rent and repairs","Listings, offers and leases","Visits, keys and work orders","Approvals and reconciliation","Income and property oversight")
@@ -41,34 +39,35 @@ class Login : Screen() {
                 }
             }
             content.label("Sample data only. No real transactions.",14,muted)
-            content.action("Preview tenant sign-in",true) { host.open(Login().apply { arguments=Bundle() }) }
+            content.link("Preview tenant sign-in",x1.ui.R.drawable.ic_person) { host.open(Login().apply { arguments=Bundle() }) }
             return
         }
         title(if(register) "Create account" else "Welcome home")
-        content.label("Book a viewing, manage rent and look after your home.",16,muted)
+        content.label(if(register) "New accounts are created as tenants." else "Access your account with Google or email.",16,muted)
+        if(host.canConfigure && !api.demo) content.link("Server · "+android.net.Uri.parse(api.base).host,x1.ui.R.drawable.ic_verified) { host.configure() }
+        content.googleButton(register) {
+            if(api.demo && host.canConfigure) host.configure() else task { googleAccess() }
+        }
+        content.label("OR USE EMAIL",12,muted,true).gravity=android.view.Gravity.CENTER
         content.column().apply {
             val name=if(register) field("Full name") else null
+            val phone=if(register) field("Phone · +254712345678",android.text.InputType.TYPE_CLASS_PHONE) else null
             val email=field("Email address",TYPE_CLASS_TEXT or TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
             val password=field("Password",TYPE_CLASS_TEXT or TYPE_TEXT_VARIATION_PASSWORD)
+            if(register) label("Use 8–72 characters including uppercase, lowercase, a number and a symbol.",14,muted)
             action(if(register) "Register as tenant" else "Sign in") {
                 task {
                     require(android.util.Patterns.EMAIL_ADDRESS.matcher(email.value()).matches()) { "Enter a valid email." }
                     val secret=password.text.toString()
                     require(secret.isNotBlank()) { "Enter a password." }
                     val b=obj("email" to email.value(),"password" to secret)
-                    if(name!=null) b.put("name",name.value()).put("role","TENANT")
+                    if(name!=null && phone!=null) {
+                        val number=phone.value().replace(" ","")
+                        require(Regex("[+][1-9][0-9]{6,14}").matches(number)) { "Include the country code, e.g. +254712345678." }
+                        require(name.value().length in 2..120) { "Enter your full name." }
+                        b.put("fullName",name.value()).put("phoneNumber",number).put("role","TENANT")
+                    }
                     api.signIn(if(register) "register" else "login",b)
-                    host.dashboard()
-                }
-            }
-            if(!api.demo) action("Continue with Google",true) {
-                task {
-                    check(api.googleId.isNotBlank()) { "Configure GOOGLE_WEB_ID first." }
-                    val option=GetSignInWithGoogleOption.Builder(api.googleId).build()
-                    val request=GetCredentialRequest.Builder().addCredentialOption(option).build()
-                    val cred=CredentialManager.create(requireContext()).getCredential(requireActivity(),request).credential
-                    val id=GoogleIdTokenCredential.createFrom(cred.data).idToken
-                    api.signIn("google",obj("idToken" to id))
                     host.dashboard()
                 }
             }
@@ -96,7 +95,7 @@ class Home : Screen() {
         val hero=content.column(ink)
         val name=hero.label("Tenant profile",23,Color.WHITE,true)
         val email=hero.label("",15,mint)
-        hero.action("View profile",true) { host.open(Profile()) }
+        hero.link("View profile",x1.ui.R.drawable.ic_person) { host.open(Profile()) }
         content.label("Manage your tenancy",18,ink,true)
         Area.entries.forEach { a ->
             content.column().apply {
@@ -107,7 +106,12 @@ class Home : Screen() {
                     Area.FIX -> "Report a problem and track repairs."
                     Area.MOVE -> "Plan your departure or withdraw notice."
                 },15,muted)
-                action("Open ${a.heading.lowercase()}   ›",true) {
+                link("Open ${a.heading.lowercase()}",when(a) {
+                    Area.VIEW -> x1.ui.R.drawable.ic_calendar_month
+                    Area.PAY -> x1.ui.R.drawable.ic_wallet
+                    Area.FIX -> x1.ui.R.drawable.ic_build
+                    Area.MOVE -> x1.ui.R.drawable.ic_key
+                }) {
                     host.open(Records().apply { arguments=areaArgs(a) })
                 }
             }
@@ -124,7 +128,7 @@ class Profile : Screen() {
     override fun render() {
         title("My profile")
         val info=content.column()
-        content.action("Sign out") { host.signOut() }
+        content.link("Sign out",x1.ui.R.drawable.ic_logout) { host.signOut() }
         task {
             val me=api.one("users/me")
             for(k in listOf("name","fullName","email","phoneNumber","role"))

@@ -37,8 +37,16 @@ fun LinearLayout.pair(a:String,b:String,first:()->Unit,second:()->Unit) {
     addView(group,-1,-2)
     for((label,run) in listOf(a to first,b to second)) {
         group.action(label,true,run).apply {
+            setIconResource(when(label) {
+                "My queue" -> R.drawable.ic_notifications
+                "All activity" -> R.drawable.ic_history
+                "Properties" -> R.drawable.ic_apartment
+                else -> R.drawable.ic_receipt_long
+            })
+            iconGravity=com.google.android.material.button.MaterialButton.ICON_GRAVITY_TEXT_TOP
+            iconTint=android.content.res.ColorStateList.valueOf(teal)
             layoutParams=LinearLayout.LayoutParams(0,-2,1f).apply { setMargins(4,0,4,12) }
-            setPadding(2,0,2,0)
+            setPadding(2,context.dp(12),2,context.dp(12))
         }
     }
 }

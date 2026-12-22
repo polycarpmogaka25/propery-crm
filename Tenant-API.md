@@ -4,7 +4,7 @@ Paths below are relative to /api. Api.kt handles Bearer headers, plain JSON obje
 
 | Resource | Request and response assumptions |
 | --- | --- |
-| users/register, users/login, users/google | POST name/email/password/role TENANT, email/password, or idToken respectively. token or accessToken in response. Registration without token falls back to password login. GET users/me returns role TENANT or ROLE_TENANT, name or fullName and email. |
+| users/register, users/login, users/google | POST fullName/phoneNumber/email/password/role TENANT, email/password, or idToken/role TENANT respectively. token or accessToken in response. Registration without token falls back to password login. GET users/me returns role TENANT or ROLE_TENANT, name or fullName and email. |
 | units | GET is an additional lookup assumption. Supply id, name, status, assignedToMe boolean and agentId or caretakerId on unit or property for available listings. Return only public available inventory and the current user's assigned units. Replace with your actual listings and tenancy endpoints if separate. |
 | viewings | POST unitId, scheduledAt (local ISO date-time, agree property time zone). PATCH viewings/{id}/status with status CANCELLED. |
 | payments | POST unitId, amount, paymentType DEPOSIT / INITIAL_RENT / RENT, paymentMethod MPESA with phoneNumber and empty transactionReference, or BANK_TRANSFER with transactionReference. Both 202 and other 2xx accepted. GET payments/{id} should expose checkoutRequestId, status and transactionReference or mpesaReceiptNumber. GET payments/mpesa/query/{checkoutRequestId} followed by fresh detail. Server must persist callback result. |
