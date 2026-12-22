@@ -4,7 +4,7 @@ This Android Studio project contains a working offline demonstration and an HTTP
 
 ## Run and build
 
-Use JDK 17, Android SDK 35 and Android 8.0 (API 26) or newer. Open the folder containing settings.gradle.kts. Choose the app configuration. Windows users can run
+Use JDK 17, Android SDK 37 and Android 8.0 (API 26) or newer. Open the folder containing settings.gradle.kts. Choose the app configuration. Windows users can run
 
     gradlew.bat :core:testDebugUnitTest :app:assembleDebug
 

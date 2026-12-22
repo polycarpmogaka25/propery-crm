@@ -1,0 +1,9 @@
+<resources>
+ <style name="X1" parent="Theme.Material3.Light.NoActionBar">
+  <item name="android:fontFamily">sans-serif</item>
+  <item name="fontFamily">sans-serif</item>
+  <item name="colorPrimary">#6A3DE8</item>
+  <item name="android:windowBackground">#F6F5FB</item>
+  <item name="android:windowLightStatusBar">true</item>
+ </style>
+</resources>
