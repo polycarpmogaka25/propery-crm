@@ -1,0 +1,14 @@
+<resources>
+    <color name="x_primary">#43A86A</color>
+    <color name="x_hover">#5AC082</color>
+    <color name="x_tint">#1C3426</color>
+    <color name="x_gold">#F0B917</color>
+    <color name="x_brass">#F6CB4A</color>
+    <color name="x_canvas">#0B140F</color>
+    <color name="x_surface">#132018</color>
+    <color name="x_alt">#1A2B21</color>
+    <color name="x_border">#283D30</color>
+    <color name="x_ink">#EFF4F1</color>
+    <color name="x_secondary">#A6B8AD</color>
+    <color name="x_muted">#7E9186</color>
+</resources>

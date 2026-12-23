@@ -1,10 +1,11 @@
 <resources>
- <color name="launcher_violet">#6A3DE8</color>
- <style name="X1" parent="Theme.Material3.Light.NoActionBar">
+ <color name="launcher_green">#0D4322</color>
+ <style name="X1" parent="Theme.Material3.DayNight.NoActionBar">
   <item name="android:fontFamily">sans-serif</item>
   <item name="fontFamily">sans-serif</item>
-  <item name="colorPrimary">#6A3DE8</item>
-  <item name="android:windowBackground">#F6F5FB</item>
-  <item name="android:windowLightStatusBar">true</item>
+  <item name="colorPrimary">@color/x_primary</item>
+  <item name="android:windowBackground">@color/x_canvas</item>
+  <item name="colorSurface">@color/x_surface</item>
+  <item name="colorOnSurface">@color/x_ink</item>
  </style>
 </resources>

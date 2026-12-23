@@ -9,10 +9,7 @@ import kotlinx.coroutines.*
 import x1.core.*
 
 interface Host {
-    val canConfigure:Boolean
-    fun configure()
     fun dashboard()
-    fun tenantAccount()
     val api:Api
     val roleLabel:String
     fun signOut()
@@ -27,10 +24,10 @@ abstract class Screen : Fragment() {
     val content get()=checkNotNull(panel)
     override fun onCreateView(inflater:LayoutInflater,container:ViewGroup?,state:Bundle?):View {
         val scroll=ScrollView(requireContext())
-        scroll.setBackgroundColor(mist)
+        scroll.setBackgroundColor(requireContext().getColor(R.color.x_canvas))
         val parent=LinearLayout(requireContext()).apply { orientation=LinearLayout.VERTICAL }
         scroll.addView(parent)
-        panel=parent.column(mist,22)
+        panel=parent.column(R.color.x_canvas,18)
         return scroll
     }
     override fun onDestroyView() { panel=null; busy=false; super.onDestroyView() }
@@ -39,15 +36,15 @@ abstract class Screen : Fragment() {
     fun title(name:String) {
         content.removeAllViews()
         if(parentFragmentManager.backStackEntryCount>0)
-            content.label("Back",16,teal,true).apply {
+            content.label("Back",16,R.color.x_primary,true).apply {
                 setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_back,0,0,0)
                 compoundDrawablePadding=context.dp(8)
                 gravity=Gravity.CENTER_VERTICAL
                 minimumHeight=context.dp(48)
                 setOnClickListener { parentFragmentManager.popBackStack() }
             }
-        content.label(if(api.demo) "X1    /    DEMO   •   No real payments" else if(api.signedIn) "X1    /    ${host.roleLabel}" else "PROJECT X1",13,teal,true)
-        content.label(name,30,ink,true)
+        content.label(if(api.signedIn) "X1    /    ${host.roleLabel}" else "PROJECT X1",13,R.color.x_primary,true)
+        content.label(name,28,R.color.x_ink,true)
     }
     fun message(text:String) = Toast.makeText(requireContext(),text,Toast.LENGTH_LONG).show()
     fun task(work:suspend ()->Unit) {

@@ -1,5 +1,6 @@
 package x1.tenant
 
-import x1.ui.*
+import x1.core.*
+import x1.ui.Desk
 
-class TenantDesk : Desk("My home",x1.ui.R.drawable.ic_home,listOf("Viewing","M-Pesa","Repair","Move-out"))
+class TenantDesk : Desk(Role.TENANT,"My home",listOf(Operation.searchAvailable, Operation.initiate, Operation.listMyRequests, Operation.listMyViewings))

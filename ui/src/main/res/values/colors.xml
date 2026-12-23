@@ -1,0 +1,16 @@
+<resources>
+    <color name="x_canopy">#0D4322</color>
+    <color name="x_white">#FFFFFF</color>
+    <color name="x_primary">#0D4322</color>
+    <color name="x_hover">#146334</color>
+    <color name="x_tint">#E8F3EC</color>
+    <color name="x_gold">#F0B917</color>
+    <color name="x_brass">#8F6500</color>
+    <color name="x_canvas">#F7F9F8</color>
+    <color name="x_surface">#FFFFFF</color>
+    <color name="x_alt">#EEF2EF</color>
+    <color name="x_border">#D5DDD8</color>
+    <color name="x_ink">#141D18</color>
+    <color name="x_secondary">#4A5950</color>
+    <color name="x_muted">#68786E</color>
+</resources>

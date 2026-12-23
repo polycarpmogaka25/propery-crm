@@ -26,10 +26,6 @@ fun LinearLayout.googleButton(register:Boolean,click:()->Unit) {
 }
 
 suspend fun Login.googleAccess() {
-    if(api.demo) {
-        message("Google sign-in needs a connected server. Demo accounts use sample data only.")
-        return
-    }
     check(api.googleId.endsWith(".apps.googleusercontent.com")) { "Configure the Google web client ID first." }
     val activity=requireActivity()
     val manager=CredentialManager.create(activity)

@@ -1,15 +1,8 @@
-### Assumed contract to compare with your DTOs
+# Tenant acceptance checks
 
-Paths below are relative to /api. Api.kt handles Bearer headers, plain JSON objects, arrays, a data envelope or content page (first page only). IDs should be path-safe. Entry.kt builds request bodies. Records.kt maps response fields and active status names. Confirm these before testing against staging.
-
-| Resource | Request and response assumptions |
-| --- | --- |
-| users/register, users/login, users/google | POST fullName/phoneNumber/email/password/role TENANT, email/password, or idToken/role TENANT respectively. token or accessToken in response. Registration without token falls back to password login. GET users/me returns role TENANT or ROLE_TENANT, name or fullName and email. |
-| units | GET is an additional lookup assumption. Supply id, name, status, assignedToMe boolean and agentId or caretakerId on unit or property for available listings. Return only public available inventory and the current user's assigned units. Replace with your actual listings and tenancy endpoints if separate. |
-| viewings | POST unitId, scheduledAt (local ISO date-time, agree property time zone). PATCH viewings/{id}/status with status CANCELLED. |
-| payments | POST unitId, amount, paymentType DEPOSIT / INITIAL_RENT / RENT, paymentMethod MPESA with phoneNumber and empty transactionReference, or BANK_TRANSFER with transactionReference. Both 202 and other 2xx accepted. GET payments/{id} should expose checkoutRequestId, status and transactionReference or mpesaReceiptNumber. GET payments/mpesa/query/{checkoutRequestId} followed by fresh detail. Server must persist callback result. |
-| maintenance | POST unitId, category, priority, description, photoUrls array. Check enum choices in Entry.kt. No upload service assumed. |
-| vacation-notices | POST unitId, intendedMoveOutDate YYYY-MM-DD and reason. PATCH vacation-notices/{id} with status WITHDRAWN. Read shortNotice from response. |
-
-All four record collections require tenant-scoped GET, id, unitId and status. Confirm any additional active states. The payment form includes occupied units for monthly rent. Server must validate balances, unit eligibility, references and duplicate payments. A bank reference entered by a user alone is insufficient proof of funds.
-
+1. Register by email or Google. Verify the profile and sign out. Confirm the server rejects public administrator and staff registration.
+2. Book an available unit. Check the assigned host. Cancel a live appointment and verify terminal records cannot be edited.
+3. Reserve the unit as authorized staff. Verify the tenant sees the reservation. Review each move-in payment separately. Amounts use integer minor units. The app generates an invoice UUID and a separate idempotency key. A matching retry retains both until an accepted response. Check receipts before initiating another payment. These UUIDs identify payment requests and do not constitute a billing ledger.
+4. In sandbox, submit whole KES using 2547 or 2541, check pending status and query the checkout. Replay the callback and verify a single posting. A bank or cheque reference enters VERIFYING until authorized review. Move-in requires initial rent and any required deposit. Confirm occupancy before monthly rent.
+5. Report a fault and follow progress. Test ticket triage, work completion, review and feedback using separate accounts.
+6. Submit a notice under 30 days and check the short notice label. Withdraw it. Complete a separate notice as authorized staff. A cleared unit returns to available and an uncleared unit enters maintenance. Verify the settlement separately.

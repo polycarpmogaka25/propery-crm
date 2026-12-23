@@ -1,5 +1,6 @@
 package x1.admin
 
-import x1.ui.*
+import x1.core.*
+import x1.ui.Desk
 
-class AdminDesk : Desk("Control centre",x1.ui.R.drawable.ic_verified,listOf("Staff access","Rent invoice","Reversal"))
+class AdminDesk : Desk(Role.ADMIN,"Administration",listOf(Operation.overview, Operation.invite, Operation.createProperty, Operation.list_1))

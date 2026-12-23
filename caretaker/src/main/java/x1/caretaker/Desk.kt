@@ -1,5 +1,6 @@
 package x1.caretaker
 
-import x1.ui.*
+import x1.core.*
+import x1.ui.Desk
 
-class CaretakerDesk : Desk("Site operations",x1.ui.R.drawable.ic_build,listOf("Handover","Repair quote","Utility","Clearance"))
+class CaretakerDesk : Desk(Role.CARETAKER,"Site operations",listOf(Operation.listMyRequests, Operation.listMyViewings, Operation.triage, Operation.clearVacantUnit))

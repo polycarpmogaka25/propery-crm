@@ -7,10 +7,14 @@ android {
     defaultConfig {
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1"
-        for (key in listOf("API_BASE","GOOGLE_WEB_ID"))
-            buildConfigField("String",key,"\""+providers.gradleProperty(key).orElse("").get()+"\"")
+        versionCode = 3
+        versionName = "0.3"
+        val origin=providers.gradleProperty("API_BASE").orElse("https://unblock-showman-baked.ngrok-free.dev").get().trimEnd('/')
+        val web=providers.gradleProperty("GOOGLE_WEB_ID").orElse("981512260568-3c2obpda26n14bob3e091qt4cuutpqel.apps.googleusercontent.com").get()
+        require(origin.matches(Regex("https://[a-zA-Z0-9.-]+(:[0-9]+)?")))
+        require(web.matches(Regex("[a-zA-Z0-9-]+[.]apps[.]googleusercontent[.]com")))
+        buildConfigField("String","API_BASE","\"$origin\"")
+        buildConfigField("String","GOOGLE_WEB_ID","\"$web\"")
     }
     buildFeatures { buildConfig = true }
     compileOptions {

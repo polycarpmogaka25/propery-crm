@@ -58,4 +58,33 @@ class GoogleAuthTest {
         check(runCatching { api.googleSignIn("test") }.isFailure)
         check(!api.signedIn)
     }
+    @Test fun pendingStkAndReceipt()=runBlocking {
+        val ref=PaymentReferences()
+        val unit=java.util.UUID.randomUUID().toString()
+        val payment=java.util.UUID.randomUUID().toString()
+        val api=client { request ->
+            val path=request.url.encodedPath
+            if(path!="/api/users/login") check(request.header("Authorization")=="Bearer jwt")
+            when(path) {
+                "/api/users/login" -> 200 to """{"token":"jwt"}"""
+                "/api/users/me" -> 200 to """{"role":"TENANT"}"""
+                "/api/payments" -> {
+                    check(request.header("Idempotency-Key")==ref.key)
+                    val data=JSONObject(Buffer().also { request.body!!.writeTo(it) }.readUtf8())
+                    check(data.s("invoiceId")==ref.invoice && !data.has("transactionReference"))
+                    202 to """{"id":"$payment","status":"PENDING","checkoutRequestId":"ws_1"}"""
+                }
+                "/api/payments/mpesa/query/ws_1" -> 200 to """{"status":"COMPLETED"}"""
+                "/api/payments/$payment" -> 200 to """{"receipt":"ABC"}"""
+                else -> error(path)
+            }
+        }
+        api.signIn("login",JSONObject())
+        val data=obj("unitId" to unit,"invoiceId" to ref.invoice,"paymentMethod" to "MPESA","currency" to "KES",
+            "phoneNumber" to "254712345678","amountMinor" to 5000,"purpose" to "MONTHLY_RENT")
+        val result=api.execute(Operation.initiate,body=data,key=ref.key) as JSONObject
+        check(result.s("status")=="PENDING")
+        check((api.execute(Operation.queryMpesa,result.s("checkoutRequestId")) as JSONObject).s("status")=="COMPLETED")
+        check((api.execute(Operation.getOne,payment) as JSONObject).s("receipt")=="ABC")
+    }
 }
